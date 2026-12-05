@@ -15,6 +15,20 @@ for (const [engine, browserType] of Object.entries({chromium, webkit})) {
 
             const navigation = page.getByRole('navigation', {name: 'Primary navigation'})
             await navigation.getByRole('button', {name: 'Open navigation'}).press('Enter')
+            const menuLinks = await navigation.getByRole('link').all()
+            expect(menuLinks.length).toBeGreaterThan(1)
+            await expect(menuLinks[0]).toBeFocused()
+            for (const link of menuLinks.slice(1)) {
+                await page.keyboard.press('Tab')
+                await expect(link).toBeFocused()
+            }
+            await page.keyboard.press('Shift+Tab')
+            await expect(menuLinks.at(-2)).toBeFocused()
+            await page.keyboard.press('Tab')
+            await expect(menuLinks.at(-1)).toBeFocused()
+            await page.keyboard.press('Tab')
+            await expect(navigation.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
+            await navigation.getByRole('button', {name: 'Open navigation'}).press('Enter')
             await navigation.getByRole('link', {name: 'Portfolio', exact: true}).press('Enter')
 
             await expect(page).toHaveURL(/\/en$/)
@@ -23,6 +37,13 @@ for (const [engine, browserType] of Object.entries({chromium, webkit})) {
                 main.getByRole('heading', {name: 'Julien Esterbet', exact: true})
             ).toBeVisible()
             await expect(main).toBeFocused()
+            const rail = main.locator('.mobile-home-entry__links .header-socials')
+            const bounds = await rail.evaluate((element) => ({
+                height: element.clientHeight,
+                highlight: parseFloat(getComputedStyle(element, '::before').height),
+            }))
+            expect(bounds.highlight).toBeGreaterThan(0)
+            expect(bounds.highlight).toBeLessThanOrEqual(bounds.height)
         } finally {
             await browser.close()
         }

@@ -48,7 +48,17 @@ const PageNav = () => {
             </div>
 
             <nav className="pagenav" aria-label={t('pageNav.aria')}>
-                <div ref={navigationRef} className="pagenavbar">
+                <div
+                    ref={navigationRef}
+                    className="pagenavbar"
+                    onBlur={(event) => {
+                        if (
+                            event.relatedTarget &&
+                            !event.currentTarget.contains(event.relatedTarget)
+                        )
+                            closeMenu()
+                    }}
+                >
                     <button
                         ref={menuButtonRef}
                         type="button"
@@ -78,6 +88,8 @@ const PageNav = () => {
                                             }
                                             to={page.path}
                                             className="pagetext"
+                                            // Keep links in WebKit's Tab order even when it skips implicit link stops.
+                                            tabIndex={0}
                                             onClick={closeMenu}
                                         >
                                             {t(page.i18nKey)}
