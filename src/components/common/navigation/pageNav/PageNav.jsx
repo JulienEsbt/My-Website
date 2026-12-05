@@ -88,6 +88,8 @@ const PageNav = () => {
                                             }
                                             to={page.path}
                                             className="pagetext"
+                                            // Keep links in WebKit's Tab order even when it skips implicit link stops.
+                                            tabIndex={0}
                                             onClick={closeMenu}
                                         >
                                             {t(page.i18nKey)}

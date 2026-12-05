@@ -15,8 +15,18 @@ for (const [engine, browserType] of Object.entries({chromium, webkit})) {
 
             const navigation = page.getByRole('navigation', {name: 'Primary navigation'})
             await navigation.getByRole('button', {name: 'Open navigation'}).press('Enter')
-            await expect(navigation.getByRole('link').first()).toBeFocused()
-            await navigation.getByRole('link').last().press('Tab')
+            const menuLinks = await navigation.getByRole('link').all()
+            expect(menuLinks.length).toBeGreaterThan(1)
+            await expect(menuLinks[0]).toBeFocused()
+            for (const link of menuLinks.slice(1)) {
+                await page.keyboard.press('Tab')
+                await expect(link).toBeFocused()
+            }
+            await page.keyboard.press('Shift+Tab')
+            await expect(menuLinks.at(-2)).toBeFocused()
+            await page.keyboard.press('Tab')
+            await expect(menuLinks.at(-1)).toBeFocused()
+            await page.keyboard.press('Tab')
             await expect(navigation.getByRole('button')).toHaveAttribute('aria-expanded', 'false')
             await navigation.getByRole('button', {name: 'Open navigation'}).press('Enter')
             await navigation.getByRole('link', {name: 'Portfolio', exact: true}).press('Enter')

@@ -5,6 +5,13 @@
     align-items: center;
 }
 
+@media (max-width: 700px) {
+    .hero.entry-screen {
+        /* Let the action buttons' shadows fade below the header. */
+        overflow: visible;
+    }
+}
+
 .header__container {
     min-height: auto;
     position: relative;
