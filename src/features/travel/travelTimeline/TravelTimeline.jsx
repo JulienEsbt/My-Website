@@ -1,6 +1,6 @@
 import useCenteredSticky from '../../../components/common/layout/viewport/useCenteredSticky.js'
 import React, {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {useLocation, useNavigate} from 'react-router-dom'
+import {Link, useLocation, useNavigate} from 'react-router-dom'
 import {motion} from 'framer-motion'
 import {useTranslation} from 'react-i18next'
 import {FiChevronRight, FiExternalLink, FiMapPin, FiBookOpen, FiArrowLeft} from 'react-icons/fi'
@@ -19,10 +19,16 @@ import TravelCover from './TravelCover.jsx'
 
 const TravelGallery = lazy(() => import('../travelGallery/TravelGallery.jsx'))
 
+const TripLink = motion.create(Link)
+
 const TravelTimeline = ({routeTripId}) => {
     const {pathname, search, state, key: locationKey} = useLocation()
     const navigate = useNavigate()
-    const requestedTripId = new URLSearchParams(search).get('trip')
+    const params = new URLSearchParams(search)
+    const requestedTripId = params.get('trip')
+    params.delete('trip')
+    const remainingSearch = params.toString()
+    const origin = state?.travelTimelineOrigin ?? locationKey
     const urlTripId = routeTripId ?? requestedTripId
     const validRequestedTrip = trips.find(({id}) => id === urlTripId)
     const {t, i18n} = useTranslation('travel')
@@ -69,27 +75,22 @@ const TravelTimeline = ({routeTripId}) => {
 
     const updateTripUrl = useCallback(
         (tripId, replace = false, preservePosition = false) => {
-            const params = new URLSearchParams(search)
-            params.delete('trip')
-            const nextSearch = params.toString()
             const basePath = tripId ? `/travel/${tripId}` : '/travel'
 
             navigate(
                 {
                     pathname: localizedPath(basePath, languageFromPath(pathname)),
-                    search: nextSearch ? `?${nextSearch}` : '',
+                    search: remainingSearch,
                     hash: preservePosition ? '' : '#stories',
                 },
                 {
                     replace,
                     preventScrollReset: true,
-                    state: preservePosition
-                        ? {travelTimelineOrigin: state?.travelTimelineOrigin ?? locationKey}
-                        : null,
+                    state: preservePosition ? {travelTimelineOrigin: origin} : null,
                 }
             )
         },
-        [navigate, pathname, search, state?.travelTimelineOrigin, locationKey]
+        [navigate, pathname, remainingSearch, origin]
     )
 
     useEffect(() => {
@@ -188,14 +189,21 @@ const TravelTimeline = ({routeTripId}) => {
                     <div className="travel-timeline__rail" />
 
                     {sortedTrips.map((trip, index) => (
-                        <motion.button
-                            type="button"
+                        <TripLink
+                            to={{
+                                pathname: localizedPath(
+                                    `/travel/${trip.id}`,
+                                    languageFromPath(pathname)
+                                ),
+                                search: remainingSearch,
+                            }}
+                            preventScrollReset
+                            state={{travelTimelineOrigin: origin}}
                             key={trip.id}
                             className={`travel-timeline__item ${activeTripId === trip.id ? 'active' : ''}`}
                             onClick={() => {
                                 hasOpenedGalleryRef.current = false
                                 setIsGalleryOpen(false)
-                                updateTripUrl(trip.id, false, true)
                                 // The route effect opens the reader after navigation commits,
                                 // so an immediate browser Back cannot race an optimistic dialog.
                                 setDetailAnimationKey((key) => key + 1)
@@ -204,7 +212,7 @@ const TravelTimeline = ({routeTripId}) => {
                             whileInView={{opacity: 1, y: 0}}
                             viewport={{once: true}}
                             transition={{duration: 0.35, delay: index * 0.035}}
-                            aria-pressed={activeTripId === trip.id}
+                            aria-current={activeTripId === trip.id ? 'true' : undefined}
                         >
                             {isMobileDetail && <TravelCover trip={trip} isFr={isFr} />}
                             <span className="travel-timeline__dot" />
@@ -228,7 +236,7 @@ const TravelTimeline = ({routeTripId}) => {
                             </span>
 
                             <FiChevronRight className="travel-timeline__arrow" />
-                        </motion.button>
+                        </TripLink>
                     ))}
                 </div>
 

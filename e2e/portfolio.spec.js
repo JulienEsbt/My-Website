@@ -217,7 +217,7 @@ test('travel stories have clean, localized and backward-compatible URLs', async 
     await page.goto('/travel?trip=croatia-2026#stories')
     await page.locator('#prerendered-content').waitFor({state: 'detached'})
     await expect(page.locator('#travel-detail-title')).toHaveText('Dubrovnik')
-    await expect(page.locator('.travel-timeline__item[aria-pressed=true]')).toContainText('2026')
+    await expect(page.locator('.travel-timeline__item[aria-current=true]')).toContainText('2026')
     await expect(page).toHaveURL(/\/travel\/croatia-2026#stories$/)
 
     await page.goto('/travel')
