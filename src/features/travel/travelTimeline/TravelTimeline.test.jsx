@@ -21,7 +21,7 @@ describe('travel journal links', () => {
             </MemoryRouter>
         )
         expect(document.querySelector('#travel-detail-title')).toHaveTextContent('Dubrovnik')
-        expect(screen.getByRole('button', {pressed: true})).toHaveTextContent('2026')
+        expect(screen.getByRole('link', {current: true})).toHaveTextContent('2026')
         expect(document.getElementById('stories')).toBeInTheDocument()
     })
 
@@ -49,8 +49,9 @@ describe('travel journal links', () => {
         )
 
         const dubrovnik2026 = screen
-            .getAllByRole('button', {name: /Dubrovnik/i})
-            .find((button) => button.textContent.includes('2026'))
+            .getAllByRole('link', {name: /Dubrovnik/i})
+            .find((link) => link.textContent.includes('2026'))
+        expect(dubrovnik2026).toHaveAttribute('href', '/en/travel/croatia-2026')
         await user.click(dubrovnik2026)
         expect(screen.getByTestId('location')).toHaveTextContent('/en/travel/croatia-2026')
     })
@@ -61,7 +62,7 @@ describe('travel journal links', () => {
                 <TravelTimeline />
             </MemoryRouter>
         )
-        expect(screen.getAllByRole('button', {pressed: true})).toHaveLength(1)
+        expect(screen.getAllByRole('link', {current: true})).toHaveLength(1)
         expect(document.querySelector('#travel-detail-title')).not.toHaveTextContent('unknown')
     })
 })
