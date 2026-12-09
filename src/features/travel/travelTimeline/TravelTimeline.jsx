@@ -161,8 +161,8 @@ const TravelTimeline = ({routeTripId}) => {
                                 // so an immediate browser Back cannot race an optimistic dialog.
                                 setDetailAnimationKey((key) => key + 1)
                             }}
-                            initial={{opacity: 0, y: 24}}
-                            whileInView={{opacity: 1, y: 0}}
+                            initial={false}
+                            whileInView={{opacity: [0, 1], y: [24, 0]}}
                             viewport={{once: true}}
                             transition={{duration: 0.35, delay: index * 0.035}}
                             aria-current={activeTripId === trip.id ? 'true' : undefined}
