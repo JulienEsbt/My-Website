@@ -1,6 +1,33 @@
 import {test, expect, chromium, webkit} from '@playwright/test'
 
 for (const [engine, browserType] of Object.entries({chromium, webkit})) {
+    test(`legacy journal links keep the timeline and reader visible in ${engine}`, async () => {
+        test.setTimeout(60000)
+        const browser = await browserType.launch()
+        try {
+            const page = await browser.newPage({viewport: {width: 1180, height: 800}})
+            await page.goto('http://localhost:4173/en/travel?view=map&trip=croatia-2026#stories', {
+                waitUntil: 'domcontentloaded',
+            })
+            await page.locator('#prerendered-content').waitFor({state: 'detached'})
+            const firstTrip = page.locator('.travel-timeline__item').first()
+            const reader = page.locator('.travel-timeline__detail')
+
+            for (const prefix of ['/en', '']) {
+                await expect(page).toHaveURL(
+                    `http://localhost:4173${prefix}/travel/croatia-2026?view=map#stories`
+                )
+                await expect(firstTrip).toBeInViewport()
+                await expect(firstTrip).toHaveCSS('opacity', '1')
+                await expect(reader).toHaveCSS('opacity', '1')
+                await expect(reader.locator('#travel-detail-title')).toHaveText('Dubrovnik')
+                if (prefix) await page.getByRole('link', {name: 'Passer en français'}).click()
+            }
+        } finally {
+            await browser.close()
+        }
+    })
+
     for (const locale of ['', '/en']) {
         test(`mobile travel restores the list position in ${engine} ${locale || '/fr'}`, async () => {
             test.setTimeout(60000)
