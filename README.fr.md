@@ -46,7 +46,7 @@ Les pages et leurs traductions sont chargées à la demande. Les composants inte
 
 Le site est une application React côté navigateur, accompagnée de HTML statique produit à la compilation pour les routes indexables. Chaque article, récit et page principale dispose ainsi d’un document initial lisible et de ses propres métadonnées. React prend ensuite en charge la navigation et les interactions. Les routes sont centralisées pour que les liens, les URL traduites et la génération SEO s’appuient sur le même catalogue.
 
-Le français et l’anglais ont des URL distinctes : les routes par défaut sont françaises, et `/en` identifie les pages anglaises. La détection de langue intervient à l’entrée par l’accueil neutre ; une URL explicite d’article ou de langue reste prioritaire. Le choix manuel est mémorisé, et changer de langue conserve la page correspondante au lieu de ramener le lecteur à l’accueil.
+L’URL détermine la langue à chaque visite. L’accueil français se trouve à `/` et l’accueil anglais à `/en`. Le sélecteur FR/EN ouvre la traduction de la page en cours et conserve ses paramètres et son ancre. Les anciens liens contenant `?lang=fr` ou `?lang=en` mènent à l’URL de la langue demandée.
 
 Les réflexions sont rédigées dans des fichiers MDX localisés ; leurs métadonnées et les notes d’auteur sont gérées séparément. Les récits de voyage associent des données éditoriales versionnées aux manifestes des photos. Les contenus restent ainsi consultables dans Git sans y publier les photographies sources privées. Les contributions des lecteurs suivent un autre circuit : elles sont enregistrées dans PostgreSQL pour apparaître immédiatement, sans reconstruire le site.
 
