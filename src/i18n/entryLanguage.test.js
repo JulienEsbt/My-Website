@@ -1,130 +1,69 @@
-import {describe, expect, it, vi} from 'vitest'
-import {
-    LANGUAGE_PREFERENCE_KEY,
-    applyInitialLanguage,
-    detectPrimaryLanguage,
-    readLanguagePreference,
-    rememberLanguagePreference,
-    resolveInitialLanguage,
-} from './entryLanguage.js'
-
-const createStorage = (initialValue = null) => {
-    let value = initialValue
-    return {
-        getItem: vi.fn(() => value),
-        setItem: vi.fn((_, nextValue) => {
-            value = nextValue
-        }),
-    }
-}
+import {afterEach, describe, expect, it, vi} from 'vitest'
+import {applyInitialLanguage} from './entryLanguage.js'
 
 describe('entry language', () => {
+    afterEach(() => {
+        localStorage.removeItem('julienesterbet.language')
+        vi.unstubAllGlobals()
+    })
+
     it.each([
-        ['fr', 'fr'],
-        ['fr-FR', 'fr'],
-        ['fr-CA', 'fr'],
-        ['en-GB', 'en'],
-        ['de-DE', 'en'],
-        [undefined, 'en'],
-    ])('maps the primary browser language %s to %s', (language, expected) => {
-        expect(detectPrimaryLanguage({languages: language ? [language] : []})).toBe(expected)
+        ['/?source=profile#portfolio', 'en-GB', null, 'fr'],
+        ['/', 'fr-FR', 'en', 'fr'],
+        ['/en', 'fr-FR', 'fr', 'en'],
+        ['/reflections?lang=de', 'en-GB', 'en', 'fr'],
+    ])(
+        'opens %s in its own language with browser %s and saved choice %s',
+        (href, locale, saved, language) => {
+            vi.stubGlobal('navigator', {languages: [locale]})
+            if (saved) localStorage.setItem('julienesterbet.language', saved)
+            const documentElement = document.createElement('html')
+            const locationObject = {replace: vi.fn()}
+            const historyObject = {replaceState: vi.fn()}
+
+            const result = applyInitialLanguage({
+                href,
+                documentElement,
+                locationObject,
+                historyObject,
+            })
+
+            expect(result).toMatchObject({language, redirecting: false})
+            expect(documentElement.lang).toBe(language)
+            expect(locationObject.replace).not.toHaveBeenCalled()
+            expect(historyObject.replaceState).not.toHaveBeenCalled()
+        }
+    )
+
+    it.each([
+        ['/travel?trip=croatia-2026&lang=en#stories', '/en/travel?trip=croatia-2026#stories', 'en'],
+        ['/en?lang=fr&source=profile#portfolio', '/?source=profile#portfolio', 'fr'],
+    ])('loads the matching document for the historical link %s', (href, target, language) => {
+        const locationObject = {replace: vi.fn()}
+        const documentElement = document.createElement('html')
+        const result = applyInitialLanguage({href, locationObject, documentElement})
+
+        expect(result).toMatchObject({language, redirecting: true})
+        expect(locationObject.replace).toHaveBeenCalledWith(target)
+        expect(documentElement.dataset.languageEntryPending).toBe(language)
     })
 
-    it('uses a remembered choice only on the neutral home URL', () => {
-        const storage = createStorage('fr')
-        expect(
-            resolveInitialLanguage('https://www.julienesterbet.com/', {
-                storage,
-                browserNavigator: {languages: ['en-US']},
-            })
-        ).toMatchObject({language: 'fr', source: 'preference', targetUrl: '/'})
-        expect(
-            resolveInitialLanguage('https://www.julienesterbet.com/en/travel', {
-                storage,
-                browserNavigator: {languages: ['fr-FR']},
-            })
-        ).toMatchObject({language: 'en', source: 'url', targetUrl: '/en/travel'})
-        expect(
-            resolveInitialLanguage('https://www.julienesterbet.com/travel', {
-                storage: createStorage('en'),
-                browserNavigator: {languages: ['en-US']},
-            })
-        ).toMatchObject({language: 'fr', source: 'url', targetUrl: '/travel'})
-    })
-
-    it('keeps historical query choices explicit and remembers them', () => {
-        const storage = createStorage()
+    it('cleans the query in place when the document already has the requested language', () => {
         const historyObject = {state: {key: 'value'}, replaceState: vi.fn()}
         const locationObject = {replace: vi.fn()}
-        const documentElement = {lang: 'fr', dataset: {}}
         const result = applyInitialLanguage({
-            href: 'https://www.julienesterbet.com/travel?trip=croatia-2026&lang=en#stories',
-            storage,
+            href: '/en/travel?trip=croatia-2026&lang=en#stories',
             historyObject,
             locationObject,
-            documentElement,
+            documentElement: document.createElement('html'),
         })
 
-        expect(result).toMatchObject({language: 'en', source: 'query', redirecting: true})
-        expect(locationObject.replace).toHaveBeenCalledWith('/en/travel?trip=croatia-2026#stories')
-        expect(historyObject.replaceState).not.toHaveBeenCalled()
-        expect(storage.setItem).toHaveBeenCalledWith(LANGUAGE_PREFERENCE_KEY, 'en')
-        expect(documentElement).toMatchObject({
-            lang: 'fr',
-            dataset: {languageEntryPending: 'en'},
-        })
-    })
-
-    it('loads the English document when the home entry follows the browser language', () => {
-        const locationObject = {replace: vi.fn()}
-        const result = applyInitialLanguage({
-            href: 'https://www.julienesterbet.com/?source=profile#portfolio',
-            storage: createStorage(),
-            browserNavigator: {languages: ['en-GB']},
-            locationObject,
-            documentElement: {lang: 'fr', dataset: {}},
-        })
-
-        expect(result.redirecting).toBe(true)
-        expect(locationObject.replace).toHaveBeenCalledWith('/en?source=profile#portfolio')
-    })
-
-    it('only cleans the query in place when the document already has the requested language', () => {
-        const historyObject = {state: null, replaceState: vi.fn()}
-        const locationObject = {replace: vi.fn()}
-        const result = applyInitialLanguage({
-            href: 'https://www.julienesterbet.com/en/travel?trip=croatia-2026&lang=en#stories',
-            storage: createStorage(),
-            historyObject,
-            locationObject,
-            documentElement: {lang: 'en', dataset: {}},
-        })
-
-        expect(result.redirecting).toBe(false)
+        expect(result).toMatchObject({language: 'en', redirecting: false})
         expect(locationObject.replace).not.toHaveBeenCalled()
         expect(historyObject.replaceState).toHaveBeenCalledWith(
-            null,
+            historyObject.state,
             '',
             '/en/travel?trip=croatia-2026#stories'
         )
-    })
-
-    it('falls back safely when storage is unavailable', () => {
-        const storage = {
-            getItem: () => {
-                throw new Error('blocked')
-            },
-            setItem: () => {
-                throw new Error('blocked')
-            },
-        }
-        expect(readLanguagePreference(storage)).toBeNull()
-        expect(rememberLanguagePreference('fr', storage)).toBe(false)
-        expect(
-            resolveInitialLanguage('https://www.julienesterbet.com/', {
-                storage,
-                browserNavigator: {},
-            })
-        ).toMatchObject({language: 'en', source: 'browser', targetUrl: '/en'})
     })
 })
