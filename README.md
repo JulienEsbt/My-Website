@@ -46,7 +46,7 @@ Pages and their translations are loaded on demand. Heavy interactive features ar
 
 The site is a client-side React application with static HTML generated at build time for indexable routes. That gives each article, travel story and main page a readable initial document and its own metadata, while React handles navigation and interactive features after loading. Route definitions are centralized so navigation, localized URLs and SEO generation share the same catalog.
 
-French and English use distinct URLs: the default routes are French, and `/en` identifies English pages. Language detection applies when entering through the neutral home URL; an explicit article or language URL takes precedence. A manual language choice is remembered, and switching languages preserves the corresponding page instead of sending the reader back to the homepage.
+The URL determines the language on every visit. The French homepage is at `/` and the English homepage is at `/en`. The FR/EN switch opens the translation of the current page and preserves its query parameters and anchor. Older links using `?lang=fr` or `?lang=en` open the corresponding localized URL.
 
 Reflections are authored in localized MDX files, with metadata and author notes maintained separately. Travel stories combine versioned editorial data with generated photo manifests. This keeps content reviewable in Git without putting private source photographs in the public repository. Public reader contributions are different: they are stored in PostgreSQL so they can appear immediately without rebuilding the website.
 
