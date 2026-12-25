@@ -9,14 +9,13 @@ import {HOME_THUMBNAILS} from '../../../config/homeThumbnails.js'
 
 export default function PortfolioProject({project, onOpen}) {
     const {t, i18n} = useTranslation('home')
+    const language = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'fr'
     const {id, image, repository, demo, caseStudy, tags} = project
     const alt = t(`portfolio.items.${id}.imageAlt`, {
         defaultValue: t(`portfolio.items.${id}.title`),
     })
     const panels =
-        id === '5'
-            ? {dark: system_dark, light: displays_light}
-            : OPENDENTE_PANELS[i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'fr']
+        id === '5' ? {dark: system_dark, light: displays_light} : OPENDENTE_PANELS[language]
     const thumbnail = {
         1: HOME_THUMBNAILS.bruno,
         2: HOME_THUMBNAILS.website,
@@ -102,7 +101,12 @@ export default function PortfolioProject({project, onOpen}) {
                         </Link>
                     )}
                     {demo && (
-                        <a className="portfolio__demo" href={demo} target="_blank" rel="noreferrer">
+                        <a
+                            className="portfolio__demo"
+                            href={demo[language]}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
                             <FiArrowUpRight aria-hidden="true" />
                             {t('portfolio.demo')}
                         </a>

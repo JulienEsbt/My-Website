@@ -25,7 +25,8 @@ const LIMIT_ITEMS = ['deployment', 'mediaDelivery', 'securityHeaders', 'cv', 'fo
 const STACK = ['React', 'Vite', 'React Router', 'i18next', 'Vitest', 'axe-core', 'Vercel']
 
 export default function MyWebsiteCaseStudyPage() {
-    const {t} = useTranslation('projects')
+    const {t, i18n} = useTranslation('projects')
+    const language = i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'fr'
 
     return (
         <PageFrame>
@@ -50,7 +51,7 @@ export default function MyWebsiteCaseStudyPage() {
                     <CaseStudyActions projectId="2" repository={LINKS.projects.myWebsite}>
                         <a
                             className="btn case-study__button"
-                            href={LINKS.demos.myWebsite}
+                            href={LINKS.demos.myWebsite[language]}
                             target="_blank"
                             rel="noreferrer"
                         >
