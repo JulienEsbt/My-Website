@@ -56,7 +56,7 @@ export interface PortfolioProject {
     status: 'active' | 'portfolio' | 'academic'
     image: unknown
     repository: `https://github.com/${string}`
-    demo?: `https://${string}`
+    demo?: Readonly<Record<SupportedLanguage, `https://${string}`>>
     caseStudy?: RoutePath
     tags: readonly string[]
 }

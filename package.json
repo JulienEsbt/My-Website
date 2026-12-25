@@ -39,6 +39,9 @@
         },
         "ethers": {
             "ws": "8.23.0"
+        },
+        "@walletconnect/core": {
+            "es-toolkit": "1.53.1"
         }
     },
     "dependencies": {

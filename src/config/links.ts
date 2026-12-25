@@ -41,5 +41,10 @@ export const LINKS = {
         myWebsite: 'https://github.com/JulienEsbt/My-Website',
         megalis: 'https://github.com/JulienEsbt/Megalis-Smart-Contract',
     },
-    demos: {myWebsite: 'https://www.julienesterbet.com'},
+    demos: {
+        myWebsite: {
+            fr: 'https://www.julienesterbet.com',
+            en: 'https://www.julienesterbet.com/en',
+        },
+    },
 } as const
